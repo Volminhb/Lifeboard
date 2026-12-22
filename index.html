@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>LifeBoard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:#f5f5f7;font-family:Arial,sans-serif;padding:20px 16px 95px}
+header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 25px}
+h1{font-size:30px;margin:5px 0}
+h2{font-size:22px;margin:12px 0}
+p{color:#aaa}
+small{color:#999}
+nav{display:flex;gap:8px;overflow-x:auto;margin:22px 0}
+nav button{white-space:nowrap;background:#242630;color:#aaa;border:0;border-radius:20px;padding:12px}
+nav button.active{background:#b49aff;color:#171321}
+.card{background:#1d1f29;border:1px solid #30313d;border-radius:18px;padding:17px;margin:13px 0}
+.hero{background:linear-gradient(130deg,#45356c,#24243c);padding:24px;border-radius:22px}
+.hero p{color:#ddd}
+.stat{display:inline-block;background:#ffffff18;padding:12px;border-radius:12px;margin:5px 5px 0 0}
+input,textarea,select{width:100%;padding:13px;background:#292b36;color:white;border:1px solid #444654;border-radius:10px;margin:6px 0 12px;font-size:15px}
+button{cursor:pointer}
+.add{background:#b49aff;color:#171321;border:0;padding:13px 17px;border-radius:12px;font-weight:bold}
+.item{display:flex;align-items:center;gap:10px;background:#292b36;padding:13px;border-radius:12px;margin:8px 0}
+.item span{flex:1}
+.item input{width:auto;margin:0}
+.delete{background:none;color:#ff8888;border:0;font-size:19px}
+label{color:#ccc;font-size:13px}
+.hidden{display:none}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#191a22;border-top:1px solid #333;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom))}
+.bottom button{background:none;color:#aaa;border:0;font-size:11px}
+.bottom b{display:block;font-size:20px;margin-bottom:4px}
+.section{display:none}
+.section.active{display:block}
+.progress{height:7px;background:#393946;border-radius:9px;margin:12px 0}
+.progress div{height:7px;background:#b49aff;border-radius:9px}
+</style>
+</head>
+<body>
+<header>
+<div><small>TON ESPACE PERSONNEL</small><h1>LifeBoard ✨</h1></div>
+<div style="font-size:30px">🌙</div>
+</header>
+
+<div class="hero">
+<small>BIENVENUE DANS TON UNIVERS</small>
+<h2>Construis la vie que tu veux.</h2>
+<p>Chaque petit pas compte. Organise, rêve et progresse.</p>
+<div class="stat">📅 <b id="date"></b></div>
+<div class="stat">✅ <b id="count">0</b> tâches terminées</div>
+</div>
+
+<nav>
+<button class="active" onclick="show('home',this)">🏠 Accueil</button>
+<button onclick="show('calendar',this)">📅 Calendrier</button>
+<button onclick="show('todo',this)">✅ Tâches</button>
+<button onclick="show('bucket',this)">⭐ Rêves</button>
+<button onclick="show('alarm',this)">⏰ Réveil</button>
+<button onclick="show('workout',this)">💪 Sport</button>
+</nav>
+
+<section id="home" class="section active">
+<h2>Ton tableau de bord</h2>
+<div class="card">
+<h3>📅 Mon calendrier</h3><p id="nextEvent">Aucun événement pour le moment.</p>
+<button class="add" onclick="show('calendar')">Ajouter un événement</button>
+</div>
+<div class="card">
+<h3>✅ Mes tâches</h3><p id="todoSummary">Tout commence ici !</p>
+<button class="add" onclick="show('todo')">Voir mes tâches</button>
+</div>
+<div class="card">
+<h3>⭐ Mes rêves</h3><p id="goalSummary">Tes rêves n'attendent que toi.</p>
+<button class="add" onclick="show('bucket')">Voir ma Bucket List</button>
+</div>
+<div class="card">
+<h3>💪 Mon entraînement</h3><p>Un jour à la fois, un progrès à la fois.</p>
+<button class="add" onclick="show('workout')">Mon sport</button>
+</div>
+</section>
+
+<section id="calendar" class="section">
+<h2>📅 Mon calendrier</h2>
+<div class="card">
+<label>Nom de l'événement</label><input id="eventName" placeholder="Ex : Rendez-vous">
+<label>Date</label><input id="eventDate" type="date">
+<label>Heure</label><input id="eventTime" type="time">
+<button class="add" onclick="add('events','eventName',['eventDate','eventTime'])">+ Ajouter</button>
+</div>
+<div id="events"></div>
+</section>
+
+<section id="todo" class="section">
+<h2>✅ Ma To-do List</h2>
+<div class="card">
+<label>Nouvelle tâche</label><input id="todoName" placeholder="Que dois-tu faire ?">
+<label>Date limite</label><input id="todoDate" type="date">
+<button class="add" onclick="add('todos','todoName',['todoDate'])">+ Ajouter une tâche</button>
+</div>
+<div id="todos"></div>
+</section>
+
+<section id="bucket" class="section">
+<h2>⭐ Ma Bucket List</h2>
+<p>Les choses que tu veux accomplir dans ta vie.</p>
+<div class="card">
+<label>Ton rêve ou objectif</label><input id="goalName" placeholder="Ex : Voyager au Japon">
+<button class="add" onclick="add('goals','goalName',[])">+ Ajouter un rêve</button>
+</div>
+<div id="goals"></div>
+</section>
+
+<section id="alarm" class="section">
+<h2>⏰ Mon réveil</h2>
+<div class="card">
+<p>Choisis ton heure de réveil.</p>
+<input id="alarmTime" type="time">
+<label><input id="alarmDays" type="text" placeholder="Jours : tous les jours, lundi..."></label>
+<button class="add" onclick="setAlarm()">Activer le réveil</button>
+<p id="alarmStatus">Aucun réveil programmé.</p>
+<small>Important : le réveil fonctionne uniquement tant que cette page reste ouverte et active. Pour un vrai réveil Android même application fermée, il faudra une version native.</small>
+</div>
+</section>
+
+<section id="workout" class="section">
+<h2>💪 Special Workout</h2>
+<div class="card">
+<h3>Créer mon entraînement</h3>
+<label>Exercice</label><input id="exercise" placeholder="Ex : Pompes">
+<label>Nombre de séries</label><input id="sets" type="number" placeholder="3">
+<label>Répétitions</label><input id="reps" type="number" placeholder="12">
+<button class="add" onclick="addWorkout()">+ Ajouter exercice</button>
+</div>
+<div id="workouts"></div>
+<div class="card">
+<h3>⏱️ Chronomètre</h3>
+<h2 id="timer">00:00</h2>
+<button class="add" onclick="startTimer()">Démarrer 1 min</button>
+</div>
+</section>
+
+<div class="bottom">
+<button onclick="show('home')"><b>🏠</b>Accueil</button>
+<button onclick="show('calendar')"><b>📅</b>Agenda</button>
+<button onclick="show('todo')"><b>✅</b>Tâches</button>
+<button onclick="show('bucket')"><b>⭐</b>Rêves</button>
+<button onclick="show('workout')"><b>💪</b>Sport</button>
+</div>
+
+<script>
+const keys=['events','todos','goals','workouts'];
+let data={};
+keys.forEach(k=>data[k]=JSON.parse(localStorage.getItem(k)||'[]'));
+function save(k){localStorage.setItem(k,JSON.stringify(data[k]));render();}
+function show(id,btn){
+document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+if(btn)btn.classList.add('active');
+}
+function add(k,name,fields){
+let v=document.getElementById(name).value.trim();
+if(!v)return alert('Écris quelque chose !');
+let obj={name:v};
+fields.forEach(f=>obj[f]=document.getElementById(f).value);
+if(k==='todos')obj.done=false;
+data[k].push(obj);
+document.getElementById(name).value='';
+fields.forEach(f=>document.getElementById(f).value='');
+save(k);
+}
+function remove(k,i){data[k].splice(i,1);save(k);}
+function renderList(k,id,extra=''){
+document.getElementById(id).innerHTML=data[k].map((x,i)=>`
+<div class="item">
+${k==='todos'?`<input type="checkbox" ${x.done?'checked':''} onchange="toggleTask(${i})">`:''}
+<span style="${x.done?'text-decoration:line-through;color:#999':''}">
+<b>${x.name}</b><br><small>${x.eventDate||x.todoDate||x.eventTime||extra}</small>
+${k==='workouts'?`<br><small>${x.sets} séries × ${x.reps} répétitions</small>`:''}
+</span>
+<button class="delete" onclick="remove('${k}',${i})">×</button>
+</div>`).join('');
+}
+function toggleTask(i){data.todos[i].done=!data.todos[i].done;save('todos');}
+function addWorkout(){
+let name=document.getElementById('exercise').value.trim();
+if(!name)return alert('Ajoute un exercice.');
+data.workouts.push({name,sets:document.getElementById('sets').value||3,reps:document.getElementById('reps').value||10});
+document.getElementById('exercise').value='';
+save('workouts');
+}
+function render(){
+renderList('events','events');
+renderList('todos','todos');
+renderList('goals','goals');
+renderList('workouts','workouts');
+document.getElementById('count').textContent=data.todos.filter(x=>x.done).length;
+document.getElementById('todoSummary').textContent=data.todos.filter(x=>!x.done).length+' tâches restantes';
+document.getElementById('goalSummary').textContent=data.goals.length+' rêves enregistrés';
+let e=data.events.filter(x=>x.eventDate).sort((a,b)=>a.eventDate.localeCompare(b.eventDate));
+document.getElementById('nextEvent').textContent=e.length?e[0].name+' – '+e[0].eventDate:'Aucun événement pour le moment.';
+}
+document.getElementById('date').textContent=new Date().toLocaleDateString('fr-FR');
+let alarmTimeout;
+function setAlarm(){
+let t=document.getElementById('alarmTime').value;
+if(!t)return alert('Choisis une heure.');
+clearTimeout(alarmTimeout);
+let now=new Date(),target=new Date();
+let [h,m]=t.split(':');target.setHours(+h,+m,0,0);
+if(target<=now)target.setDate(target.getDate()+1);
+alarmTimeout=setTimeout(()=>{alert('⏰ C’est l’heure de se réveiller !');},target-now);
+document.getElementById('alarmStatus').textContent='Réveil prévu à '+t+' (page ouverte uniquement).';
+}
+let timerInterval;
+function startTimer(){
+clearInterval(timerInterval);
+let sec=60;
+document.getElementById('timer').textContent='01:00';
+timerInterval=setInterval(()=>{
+sec--;
+document.getElementById('timer').textContent='00:'+String(sec).padStart(2,'0');
+if(sec<=0){clearInterval(timerInterval);alert('Temps écoulé !');}
+},1000);
+}
+render();
+</script>
+</body>
+</html>
